@@ -1,0 +1,31 @@
+name: keepalive
+
+# GitHub 会在公开仓库 60 天无活动后自动停用 schedule。
+# watch 的状态走 cache、不再提交，所以这里每月留一次提交维持调度。
+on:
+  schedule:
+    - cron: "0 3 1 * *" # 每月 1 日 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Touch .keepalive
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .keepalive
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "chore: keepalive [skip ci]"
+            git push
+          fi
