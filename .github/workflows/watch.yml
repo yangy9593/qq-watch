@@ -15,6 +15,10 @@ on:
         description: "立即把当前 README 全文以文字分包发送（最多 12 条）"
         required: false
         default: "false"
+      dry_run:
+        description: "只打印将要发送的内容，不真的发"
+        required: false
+        default: "false"
 
 # 状态走 cache，不再 commit 回仓库，所以只需要读权限。
 permissions:
@@ -52,12 +56,13 @@ jobs:
           QQ_APPID: ${{ secrets.QQ_APPID }}
           QQ_SECRET: ${{ secrets.QQ_SECRET }}
           QQ_TARGET: ${{ secrets.QQ_TARGET }}
-          # 监控目标放在仓库变量里（Settings → Secrets and variables → Actions → Variables），
-          # 不想公开就留在这里，别写进代码。
-          GH_REPO: ${{ vars.GH_REPO }}
-          GH_BRANCH: ${{ vars.GH_BRANCH }}
-          X_USER: ${{ vars.X_USER }}
+          # 监控目标放 Secrets（加密、不在日志里出现、fork 读不到）。
+          # 公开仓库请勿改用 Variables：Variables 是明文，等于把目标公开。
+          GH_REPO: ${{ secrets.GH_REPO || vars.GH_REPO }}
+          GH_BRANCH: ${{ secrets.GH_BRANCH || vars.GH_BRANCH }}
+          X_USER: ${{ secrets.X_USER || vars.X_USER }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE_NOTIFY: ${{ github.event.inputs.force == 'true' && '1' || '0' }}
           SEND_README_NOW: ${{ github.event.inputs.send_readme == 'true' && '1' || '0' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
         run: node watch.mjs

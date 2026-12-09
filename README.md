@@ -46,8 +46,8 @@ QQ 不渲染 Markdown，所以发出去之前会把 Markdown 全部清洗成纯�
 
 1. 新建仓库，把本仓库推上去
 2. Settings → Secrets and variables → Actions
-   - **Secrets**：`QQ_APPID`、`QQ_SECRET`、`QQ_TARGET`
-   - **Variables**：`GH_REPO`、`X_USER`、`GH_BRANCH`（可选）
+   - **Secrets**：`QQ_APPID`、`QQ_SECRET`、`QQ_TARGET`，以及 `GH_REPO`、`X_USER`、`GH_BRANCH`（可选）
+   - 监控目标也放 Secrets：公开仓库里 Variables 是明文，等于把目标公开；Secrets 加密、不进日志、fork 读不到
 3. Actions → `qq-watch` → Run workflow
    - 想立刻拿到当前 README 全文：把 `send_readme` 勾成 `true`
    - 想看推送格式：把 `force` 勾成 `true`
