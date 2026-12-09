@@ -1,0 +1,28 @@
+{
+  "name": "qq-watch",
+  "version": "1.0.0",
+  "description": "Watch a GitHub repo's README and an X account, push plain-text changes to QQ via the QQ Bot API",
+  "type": "module",
+  "main": "watch.mjs",
+  "scripts": {
+    "check": "DRY_RUN=1 node watch.mjs",
+    "run": "node watch.mjs"
+  },
+  "keywords": [
+    "qq-bot",
+    "monitor",
+    "github-actions",
+    "notifier",
+    "markdown-to-text"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "watch.mjs"
+  ],
+  "dependencies": {
+    "undici": "^7.30.5"
+  }
+}

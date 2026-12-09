@@ -1,0 +1,63 @@
+name: qq-watch
+
+on:
+  schedule:
+    # 公开仓库 Actions 分钟数不计数，10 分钟一轮足够。
+    # cron 最小 5 分钟，实际常延迟 5–20 分钟；想更密可以改 */5。
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "强制推一条【监控已启动】消息"
+        required: false
+        default: "false"
+      send_readme:
+        description: "立即把当前 README 全文以文字分包发送（最多 12 条）"
+        required: false
+        default: "false"
+
+# 状态走 cache，不再 commit 回仓库，所以只需要读权限。
+permissions:
+  contents: read
+
+concurrency:
+  group: qq-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      # state.json / readme.prev.md 都是运行时产物，用缓存续命：
+      # 既不会把被监控仓库的 README 副本提交进公开仓库，也不产生噪音提交。
+      - name: Restore watch state
+        uses: actions/cache@v4
+        with:
+          path: |
+            state.json
+            readme.prev.md
+          key: qq-watch-state-${{ github.run_id }}
+          restore-keys: |
+            qq-watch-state-
+
+      - name: Poll and notify
+        env:
+          QQ_APPID: ${{ secrets.QQ_APPID }}
+          QQ_SECRET: ${{ secrets.QQ_SECRET }}
+          QQ_TARGET: ${{ secrets.QQ_TARGET }}
+          # 监控目标放在仓库变量里（Settings → Secrets and variables → Actions → Variables），
+          # 不想公开就留在这里，别写进代码。
+          GH_REPO: ${{ vars.GH_REPO }}
+          GH_BRANCH: ${{ vars.GH_BRANCH }}
+          X_USER: ${{ vars.X_USER }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE_NOTIFY: ${{ github.event.inputs.force == 'true' && '1' || '0' }}
+          SEND_README_NOW: ${{ github.event.inputs.send_readme == 'true' && '1' || '0' }}
+        run: node watch.mjs
